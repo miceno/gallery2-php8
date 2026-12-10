@@ -23,8 +23,10 @@
  * retrieve comments from the database for comments rss feeds.
  * @todo Don't access GalleryCommentHelper directly
  */
-if (GalleryPlatform::file_exists(dirname(__FILE__)
-	    . '/../../comment/classes/GalleryCommentHelper.class')) {
+global $gallery;
+$platform =& $gallery->getPlatform();
+if ($platform->file_exists(dirname(__FILE__)
+            . '/../../comment/classes/GalleryCommentHelper.class')) {
     GalleryCoreApi::requireOnce('modules/comment/classes/GalleryCommentHelper.class');
 }
 
@@ -548,7 +550,7 @@ class RssHelper {
 	if (!empty($parentSequence)) {
 	    $query .= "
 	      AND
-	      [GalleryItemAttributesMap::parentSequence] LIKE '$parentSequence/%'";
+	      [GalleryItemAttributesMap::parentSequence] LIKE ?";
 	}
 
 	$query .= "
@@ -561,6 +563,9 @@ class RssHelper {
 	    ";
 
 	$data = $aclIds;
+	if (!empty($parentSequence)) {
+	    array_unshift($data, $parentSequence . '/%');
+	}
 
 	$params = array();
 
