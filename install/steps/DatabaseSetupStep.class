@@ -154,8 +154,18 @@ class DatabaseSetupStep extends InstallStep {
 		require_once(dirname(__FILE__) . '/../../lib/adodb/adodb.inc.php');
 
 		$this->_captureStart();
-		$ADOConnection = ADONewConnection($this->_config['type']);
-		$this->_db =& $ADOConnection;
+		if (strncmp($this->_config['type'], 'pdo_', 4) == 0) {
+		    /* ADOdb 5.x loads all PDO backends through the generic 'pdo' driver;
+		     * the PDO DSN (kept in 'database') is passed as the first connect argument.
+		     * PHP >= 8.4 defaults PDO to ERRMODE_EXCEPTION; keep the silent mode ADOdb
+		     * (and Gallery's error handling) were designed for.
+		     * Note: the same connection pattern is used in
+		     * GalleryStorage::_getConnection(); keep the two in sync. */
+		    $this->_db =& ADONewConnection('pdo');
+		    $this->_db->pdoParameters = [PDO::ATTR_ERRMODE => PDO::ERRMODE_SILENT];
+		} else {
+		    $this->_db =& ADONewConnection($this->_config['type']);
+		}
 		$this->_captureEnd();
 
 		if (empty($this->_db)) {
