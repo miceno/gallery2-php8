@@ -340,6 +340,7 @@ class MapRouteAdminView extends GalleryView {
 	public function loadTemplate(&$template = null, &$form = null) {
 		global $gallery;
 		$urlGenerator =& $gallery->getUrlGenerator();
+        $platform =& $gallery->getPlatform();
 
 		include dirname(__FILE__) . '/includes/MapAdminViewInit.inc';
 
@@ -351,7 +352,7 @@ class MapRouteAdminView extends GalleryView {
 
 		list($ret, $dateFormat) = GalleryCoreApi::getPluginParameter('module', 'core', 'format.date');
 
-		$form['now'] = strftime($dateFormat, strtotime('now'));
+		$form['now'] = $platform->strftime($dateFormat, strtotime('now'));
 
 		// Select items that have GPS coordinates filled out
 		$storage              =& $gallery->getStorage();
@@ -473,7 +474,7 @@ class MapRouteAdminView extends GalleryView {
 						'serialNumber' => $thumbs[$entity->getId()]->getSerialNumber(),
 					)
 				);
-				$pointHash[$entity->getId()]['date']        = strftime($dateFormat, $entity->getOriginationTimestamp());
+				$pointHash[$entity->getId()]['date']        = $platform->strftime($dateFormat, $entity->getOriginationTimestamp());
 			}
 
 
